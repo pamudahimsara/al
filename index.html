@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A/L Exam Master Plan – Study Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --surface3: #252c40;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #5a6070;
+    --amber: #f0a030;
+    --amber-dim: rgba(240,160,48,0.12);
+    --amber-glow: rgba(240,160,48,0.25);
+    --teal: #2dd4a0;
+    --teal-dim: rgba(45,212,160,0.12);
+    --blue: #5b9cf6;
+    --blue-dim: rgba(91,156,246,0.12);
+    --coral: #f07050;
+    --coral-dim: rgba(240,112,80,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --green: #6ec97a;
+    --green-dim: rgba(110,201,122,0.12);
+    --gray-dim: rgba(180,180,200,0.08);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-brand .logo {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .sidebar-brand .exam-countdown {
+    margin-top: 12px;
+    background: var(--amber-dim);
+    border: 1px solid var(--amber-glow);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  .countdown-num {
+    font-size: 28px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    display: block;
+    line-height: 1;
+  }
+
+  .countdown-label {
+    font-size: 10px;
+    color: var(--amber);
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 3px;
+    display: block;
+  }
+
+  .sidebar-section {
+    padding: 16px 20px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+  }
+
+  .week-nav { padding: 0 12px 12px; }
+
+  .week-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .week-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .week-btn.active {
+    background: var(--amber-dim);
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  .week-btn .wk-label { display: block; font-size: 11px; color: inherit; opacity: 0.7; }
+
+  /* overall progress in sidebar */
+  .sidebar-progress { padding: 12px 20px 20px; margin-top: auto; border-top: 1px solid var(--border); }
+
+  .sp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sp-label { font-size: 11px; color: var(--text3); }
+  .sp-pct { font-size: 14px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--amber); }
+
+  .sp-track { height: 6px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .sp-fill { height: 100%; background: var(--amber); border-radius: 99px; transition: width 0.4s ease; }
+
+  .sp-stats { display: flex; gap: 12px; margin-top: 10px; }
+  .sp-stat { font-size: 11px; color: var(--text3); }
+  .sp-stat span { color: var(--text2); font-weight: 500; }
+
+  /* ── Main ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15,17,23,0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+
+  .topbar-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text3);
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── Content ── */
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── Day cards ── */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .day-card.today-card { border-color: var(--amber-glow); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface2);
+    transition: background 0.15s;
+  }
+
+  .day-header:hover { background: var(--surface3); }
+
+  .day-left { display: flex; align-items: center; gap: 12px; }
+
+  .day-number {
+    font-size: 22px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    width: 32px;
+    text-align: right;
+    line-height: 1;
+  }
+
+  .today-card .day-number { color: var(--amber); }
+
+  .day-info {}
+  .day-name { font-size: 15px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .today-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    background: var(--amber);
+    color: #1a1200;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .day-weekday { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+  .day-right { display: flex; align-items: center; gap: 12px; }
+
+  .day-prog-text { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text3); }
+
+  .day-mini-track { width: 64px; height: 4px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .day-mini-fill { height: 100%; background: var(--teal); border-radius: 99px; transition: width 0.3s; }
+
+  .chevron {
+    font-size: 12px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── Sessions ── */
+  .sessions { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+  .session {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .session:hover { border-color: var(--border2); background: var(--surface3); }
+
+  .session.done { opacity: 0.5; }
+  .session.done .sess-topic { text-decoration: line-through; }
+
+  .checkbox {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+
+  .session.done .checkbox {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .check-svg { display: none; }
+  .session.done .check-svg { display: block; }
+
+  .sess-body { flex: 1; min-width: 0; }
+
+  .sess-time {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    margin-bottom: 2px;
+  }
+
+  .sess-topic { font-size: 13px; color: var(--text); line-height: 1.4; font-weight: 500; }
+  .sess-note { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+
+  .cat-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: 0.03em;
+  }
+
+  .cat-physics  { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(91,156,246,0.2); }
+  .cat-chemistry{ background: var(--teal-dim);   color: var(--teal);   border: 1px solid rgba(45,212,160,0.2); }
+  .cat-pure     { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+  .cat-applied  { background: var(--coral-dim);  color: var(--coral);  border: 1px solid rgba(240,112,80,0.2); }
+  .cat-special  { background: var(--amber-dim);  color: var(--amber);  border: 1px solid var(--amber-glow); }
+  .cat-review   { background: var(--gray-dim);   color: var(--text2);  border: 1px solid var(--border2); }
+
+  /* ── Notes panel ── */
+  .notes-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .notes-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .notes-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 16px;
+    background: var(--amber);
+    border-radius: 2px;
+  }
+
+  .notes-sub { font-size: 12px; color: var(--text3); margin-bottom: 14px; }
+
+  .notes-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; max-height: 260px; overflow-y: auto; }
+
+  .note-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .note-date {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    background: var(--amber-dim);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .note-text { font-size: 13px; color: var(--text2); line-height: 1.5; flex: 1; }
+
+  .note-delete {
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 14px;
+    padding: 0 2px; line-height: 1;
+    transition: color 0.15s; flex-shrink: 0;
+  }
+
+  .note-delete:hover { color: var(--coral); }
+
+  .empty-notes { font-size: 13px; color: var(--text3); font-style: italic; padding: 6px 0; }
+
+  .note-input-row { display: flex; gap: 8px; }
+
+  .note-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .note-input::placeholder { color: var(--text3); }
+  .note-input:focus { border-color: var(--amber); }
+
+  .add-btn {
+    background: var(--amber);
+    color: #1a1200;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--text); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .stat-card.accent .stat-value { color: var(--amber); }
+  .stat-card.success .stat-value { color: var(--teal); }
+  .stat-card.info .stat-value { color: var(--blue); }
+
+  /* ── Mobile hamburger ── */
+  .hamburger {
+    display: none;
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 100;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 49;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.open { display: block; }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .topbar { padding: 12px 16px 12px 52px; }
+    .content { padding: 20px 16px; }
+    .topbar-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">A/L · 2026</div>
+      <h1>Exam Master Plan</h1>
+      <div class="exam-countdown">
+        <span class="countdown-num" id="countNum">—</span>
+        <span class="countdown-label">days to exam</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Weeks</div>
+    <nav class="week-nav" id="weekNav"></nav>
+
+    <div class="sidebar-progress">
+      <div class="sp-row">
+        <span class="sp-label">Overall progress</span>
+        <span class="sp-pct" id="sidePct">0%</span>
+      </div>
+      <div class="sp-track"><div class="sp-fill" id="sideFill" style="width:0%"></div></div>
+      <div class="sp-stats">
+        <div class="sp-stat">Done: <span id="sideDone">0</span></div>
+        <div class="sp-stat">Left: <span id="sideLeft">0</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Week 1 · Foundation Blast</div>
+      <div class="topbar-meta">
+        <div class="legend-item"><div class="legend-dot" style="background:#5b9cf6"></div>Physics</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2dd4a0"></div>Chemistry</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Pure Maths</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f07050"></div>Applied</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f0a030"></div>Special</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card accent">
+          <div class="stat-label">Sessions done</div>
+          <div class="stat-value" id="statDone">0</div>
+          <div class="stat-sub" id="statTotal">of 0 total</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">This week</div>
+          <div class="stat-value" id="statWeek">0</div>
+          <div class="stat-sub" id="statWeekOf">of 0 sessions</div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-label">Completion</div>
+          <div class="stat-value" id="statPct">0%</div>
+          <div class="stat-sub">overall</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Notes logged</div>
+          <div class="stat-value" id="statNotes">0</div>
+          <div class="stat-sub">error log entries</div>
+        </div>
+      </div>
+
+      <!-- Notes panel -->
+      <div class="notes-panel">
+        <div class="notes-title">Error log &amp; notes</div>
+        <div class="notes-sub">Log mistakes, tricky formulas, or insights. Review every morning.</div>
+        <div class="notes-list" id="notesList"></div>
+        <div class="note-input-row">
+          <input class="note-input" id="noteInput" placeholder="e.g. Forgot sign convention in Lenz's law — review tomorrow" />
+          <button class="add-btn" onclick="addNote()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Day cards -->
+      <div id="dayCards"></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const SESSIONS = [
+  {date:"Jul 01",num:"01",day:"Tuesday",week:0,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths Past Paper 1 – timed",note:"Log all errors. Freshest brain = hardest subject first."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Waves & Optics – Theory Day 01",note:"Extra 30 min on Optics (weakest topic). Essay framework."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 1",note:"Timed. Review errors before next session."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Organic mix questions",note:"Rotate: Organic > Inorganic > Physical (3-day cycle)."}
+  ]},
+  {date:"Jul 02",num:"02",day:"Wednesday",week:0,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths Past Paper 2 – timed",note:"Review yesterday error log first (15 min)."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Waves & Optics + Mechanics – Day 02",note:"Wave equations, interference, diffraction patterns."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 1",note:"Alternate mechanics/statistics daily."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Inorganic mix questions",note:"MCQ sprint: target under 90 sec per question."}
+  ]},
+  {date:"Jul 03",num:"03",day:"Thursday",week:0,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths Past Paper 3 – timed",note:"Identify weak chapters from first 3 papers."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Mechanics + Thermal Physics – Day 03",note:"Newton laws essays + stuck MCQs cleared."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 2",note:"Full paper timed. Check formula usage."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Physical Chemistry mix",note:"Equilibrium, kinetics, thermodynamics rotation."}
+  ]},
+  {date:"Jul 04",num:"04",day:"Friday",week:0,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths Past Paper 4 – timed",note:"Calculus + trigonometry focus if weak."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Electricity & Magnetism – Day 04",note:"Circuit essays + electrostatics MCQs."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 2",note:"Probability & distributions focus."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Organic MCQ sprint",note:"Reactions, mechanisms, functional groups."}
+  ]},
+  {date:"Jul 05",num:"05",day:"Saturday",week:0,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Weak chapter drilling",note:"Pick 2 weakest chapters from error log."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Nuclear Physics + Quantum – Day 05",note:"Short answer + MCQ. Radioactive decay equations."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mixed PP (Mech+Stat)",note:"Combined paper simulation."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Full MCQ sprint (all 3 areas)",note:"Speed drill: 60 questions in 90 min."}
+  ]},
+  {date:"Jul 06",num:"06",day:"Sunday",week:1,sessions:[
+    {time:"07:00 – 12:00",cat:"special",label:"Special",topic:"FULL SIMULATION – Physics Past Paper",note:"Strict exam conditions. No notes. Mark immediately."},
+    {time:"01:00 – 05:30",cat:"special",label:"Special",topic:"FULL SIMULATION – Pure Maths Past Paper",note:"Strict timing. Full marking. Update error log."}
+  ]},
+  {date:"Jul 07",num:"07",day:"Monday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 5 – timed",note:"Sunday paper error review first (20 min)."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Optics + Waves Past Paper Questions",note:"Only past paper Qs on Optics. Essay + MCQ mixed."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 3",note:"Focus on projectiles and circular motion."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Inorganic PP questions",note:"Transition metals, acids, redox reactions."}
+  ]},
+  {date:"Jul 08",num:"08",day:"Tuesday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 6 – timed",note:"Series, sequences and logarithms focus."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Waves essay writing practice",note:"Write 3 full-mark essays on wave phenomena under timed conditions."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 3",note:"Normal distribution + hypothesis testing."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Physical PP questions",note:"Electrochemistry, phase equilibria, energetics."}
+  ]},
+  {date:"Jul 09",num:"09",day:"Wednesday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 7 – timed",note:"Vectors and complex numbers if in syllabus."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Stuck MCQs Clearance Session",note:"Go through all flagged MCQs from error log. Explain each answer."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mixed PP 2",note:"Full combined paper timed."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Organic essay questions",note:"Reaction mechanism essays + synthesis routes."}
+  ]},
+  {date:"Jul 10",num:"10",day:"Thursday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 8 – timed",note:"Integration + differentiation applications."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Thermal Physics + Fluid Mechanics",note:"Heat transfer essays + fluid pressure MCQs."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 4",note:"Momentum, impulse, collisions focus."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Full mix (all topics)",note:"Simulate paper randomness. 90-min timed set."}
+  ]},
+  {date:"Jul 11",num:"11",day:"Friday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Weak chapter repeat",note:"Revisit weakest 2 chapters from error log again."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"All 10 Lessons MCQ Marathon",note:"10 questions per lesson × 10 lessons = 100 MCQs. Timed."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 4",note:"Regression, correlation, bivariate data."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – MCQ speed drill",note:"Target: 90 questions in 120 min."}
+  ]},
+  {date:"Jul 12",num:"12",day:"Saturday",week:1,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Error log blitz",note:"Redo every question you got wrong in weeks 1–2."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – Full lesson essay review",note:"Write essay plan for all 10 lessons. Time: 6 min each."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mixed PP 3",note:"Full simulation. 3 hrs strict."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Full PP simulation",note:"Full chemistry paper under exam conditions."}
+  ]},
+  {date:"Jul 13",num:"13",day:"Sunday",week:2,sessions:[
+    {time:"07:00 – 12:00",cat:"special",label:"Special",topic:"FULL SIMULATION – Physics Past Paper",note:"Different year paper. Mark. Log errors."},
+    {time:"01:00 – 05:30",cat:"special",label:"Special",topic:"FULL SIMULATION – Pure Maths Past Paper",note:"Different year paper. Mark. Celebrate progress!"}
+  ]},
+  {date:"Jul 14",num:"14",day:"Monday",week:2,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 9 – timed",note:"Algebra, functions, graphs – common exam areas."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Optics: all past paper Qs (last 10 yrs)",note:"Compile and do every Optics question from past 10 years."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 5",note:"Variable forces, work-energy theorem."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Inorganic + Physical mix",note:"Rotate focus to less-drilled inorganic topics."}
+  ]},
+  {date:"Jul 15",num:"15",day:"Tuesday",week:2,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 10 – timed",note:"Permutations, binomial theorem, probability."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Waves: all stuck questions cleared",note:"No new theory – only stuck and difficult questions."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 5",note:"Sampling distributions and estimation."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Organic full simulation",note:"Full organic section timed paper."}
+  ]},
+  {date:"Jul 16",num:"16",day:"Wednesday",week:2,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 11 – timed",note:"Coordinate geometry + circles focus."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – MCQ drill all 10 lessons",note:"Speed round. Target: under 75 sec per MCQ."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mixed PP 4",note:"Full combined simulation paper."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – MCQ sprint (all areas)",note:"Speed + accuracy combined drill."}
+  ]},
+  {date:"Jul 17",num:"17",day:"Thursday",week:2,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 12 – timed",note:"Past paper from furthest back year available."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – Essay writing: 5 lessons",note:"Full mark scheme essays. Self-mark rigorously."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mechanics PP 6",note:"SHM + oscillations if in syllabus."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Error log review (all)",note:"Re-attempt every question marked wrong so far."}
+  ]},
+  {date:"Jul 19",num:"19",day:"Saturday",week:3,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Timed full simulation",note:"Hardest available paper. Strict conditions."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – All 10 lessons full drill",note:"Mix: MCQ + essay + structured questions."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Statistics PP 6",note:"Hypothesis testing from start to finish."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Full simulation paper",note:"Exam conditions. Mark. Log."}
+  ]},
+  {date:"Jul 20",num:"20",day:"Sunday",week:3,sessions:[
+    {time:"07:00 – 12:00",cat:"special",label:"Special",topic:"FULL SIMULATION – Physics (3rd full PP)",note:"Best paper of the series. Show what you know."},
+    {time:"01:00 – 05:30",cat:"special",label:"Special",topic:"FULL SIMULATION – Pure Maths (3rd full PP)",note:"Review marks trend. You should see improvement."}
+  ]},
+  {date:"Jul 21",num:"21",day:"Monday",week:3,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 13 – timed",note:"Focus on question types you still drop marks on."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – Optics + Waves final mastery",note:"All remaining doubt questions cleared today."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Mixed PP 5 (final)",note:"Last intensive applied paper."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Full topic rotation",note:"One question from every topic area. Timed."}
+  ]},
+  {date:"Jul 22",num:"22",day:"Tuesday",week:3,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths PP 14 – timed",note:"Second-last intensive pure paper."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – All essays timed (10 lessons)",note:"Final essay practice. Time: 8 min each."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Error log redo",note:"Redo all wrong answers from all applied papers."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – MCQ final sprint",note:"Under 80 sec per MCQ target. Full speed."}
+  ]},
+  {date:"Jul 23",num:"23",day:"Wednesday",week:3,sessions:[
+    {time:"06:00 – 03:00",cat:"special",label:"Special",topic:"FULL DAY SIMULATION – All 4 Subjects",note:"Physics (AM) + Pure Maths (PM). Chemistry evening."}
+  ]},
+  {date:"Jul 24",num:"24",day:"Thursday",week:4,sessions:[
+    {time:"06:00 – 09:30",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Final weak spots",note:"Error log: last remaining gaps only."},
+    {time:"09:45 – 12:45",cat:"physics",label:"Physics",topic:"Physics – Confidence MCQ round",note:"Do MCQs you know well. Build exam confidence."},
+    {time:"02:00 – 05:00",cat:"applied",label:"Applied",topic:"Applied Maths – Quick review",note:"Key formulas + method steps review."},
+    {time:"07:00 – 10:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Formula + reaction review",note:"Write out all key equations from memory."}
+  ]},
+  {date:"Jul 25",num:"25",day:"Friday",week:4,sessions:[
+    {time:"06:00 – 10:00",cat:"pure",label:"Pure Maths",topic:"Pure Maths – Final formula sheet review",note:"Create your own condensed formula reference."},
+    {time:"10:00 – 01:00",cat:"physics",label:"Physics",topic:"Physics – All essay plans read-through",note:"Read all 10 essay plans. No writing. Just reading."},
+    {time:"02:00 – 05:00",cat:"chemistry",label:"Chemistry",topic:"Chemistry – Light revision + MCQ",note:"Easy confidence-building questions only."}
+  ]},
+  {date:"Jul 26",num:"26",day:"Saturday",week:4,sessions:[
+    {time:"06:00 – 12:00",cat:"review",label:"Review",topic:"ERROR LOG ONLY – All subjects",note:"Final read of all error notebooks. No new papers."},
+    {time:"01:00 – 04:00",cat:"review",label:"Review",topic:"Formula sheets + key definitions",note:"Read through. Write from memory. Check."},
+    {time:"07:00 – 09:00",cat:"review",label:"Review",topic:"Light confidence review",note:"Easy past MCQs only. Stop at 9 PM. Rest."}
+  ]},
+  {date:"Jul 27",num:"27",day:"Sunday",week:4,sessions:[
+    {time:"08:00 – 12:00",cat:"review",label:"Review",topic:"FINAL LIGHT REVIEW – morning only",note:"Formula sheets only. No past papers."},
+    {time:"12:00 PM+",cat:"review",label:"Review",topic:"REST – Exam tomorrow",note:"Prepare materials. Sleep by 9:30 PM. Trust your work."}
+  ]}
+];
+
+const WEEKS = [
+  {label:"Week 1",sub:"Foundation Blast · Jul 1–5"},
+  {label:"Week 2",sub:"Past Papers Begin · Jul 6–12"},
+  {label:"Week 3",sub:"Intensive Drilling · Jul 13–17"},
+  {label:"Week 4",sub:"Full Simulation · Jul 19–23"},
+  {label:"Final",sub:"Exam Ready · Jul 24–27"}
+];
+
+let state = {};
+let notes = [];
+let openWeek = 0;
+let openDays = {};
+
+function load() {
+  try {
+    const s = localStorage.getItem("al_state"); if(s) state = JSON.parse(s);
+    const n = localStorage.getItem("al_notes"); if(n) notes = JSON.parse(n);
+  } catch(e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem("al_state", JSON.stringify(state));
+    localStorage.setItem("al_notes", JSON.stringify(notes));
+  } catch(e) {}
+}
+
+function key(date, idx) { return date + ":" + idx; }
+
+function todayStr() {
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const d = new Date();
+  return months[d.getMonth()] + " " + String(d.getDate()).padStart(2,"0");
+}
+
+function isToday(dateStr) {
+  return dateStr === todayStr();
+}
+
+function totalSessions() { return SESSIONS.reduce((a,d) => a + d.sessions.length, 0); }
+function doneSessions() { return Object.values(state).filter(Boolean).length; }
+
+function weekSessions(wi) {
+  const days = SESSIONS.filter(d => d.week === wi);
+  const total = days.reduce((a,d) => a + d.sessions.length, 0);
+  const done = days.reduce((a,d) => {
+    return a + d.sessions.filter((_,i) => state[key(d.date,i)]).length;
+  }, 0);
+  return {total, done};
+}
+
+function updateStats() {
+  const total = totalSessions();
+  const done = doneSessions();
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById("sidePct").textContent = pct + "%";
+  document.getElementById("sideFill").style.width = pct + "%";
+  document.getElementById("sideDone").textContent = done;
+  document.getElementById("sideLeft").textContent = total - done;
+
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statTotal").textContent = "of " + total + " total";
+  document.getElementById("statPct").textContent = pct + "%";
+  document.getElementById("statNotes").textContent = notes.length;
+
+  const ws = weekSessions(openWeek);
+  document.getElementById("statWeek").textContent = ws.done;
+  document.getElementById("statWeekOf").textContent = "of " + ws.total + " sessions";
+
+  const examDate = new Date("2026-07-28T00:00:00");
+  const now = new Date(); now.setHours(0,0,0,0);
+  const diff = Math.max(0, Math.round((examDate - now) / 86400000));
+  document.getElementById("countNum").textContent = diff;
+}
+
+function toggleSession(date, idx) {
+  const k = key(date, idx);
+  state[k] = !state[k];
+  save();
+  renderAll();
+}
+
+function renderWeekNav() {
+  const nav = document.getElementById("weekNav");
+  nav.innerHTML = "";
+  WEEKS.forEach((w, i) => {
+    const btn = document.createElement("button");
+    btn.className = "week-btn" + (i === openWeek ? " active" : "");
+    btn.innerHTML = w.label + '<span class="wk-label">' + w.sub + '</span>';
+    btn.onclick = () => { openWeek = i; openDays = {}; renderAll(); };
+    nav.appendChild(btn);
+  });
+
+  const titles = ["Week 1 · Foundation Blast","Week 2 · Past Papers Begin","Week 3 · Intensive Drilling","Week 4 · Full Simulation","Final Stretch · Exam Ready"];
+  document.getElementById("topbarTitle").textContent = titles[openWeek];
+}
+
+function renderDays() {
+  const container = document.getElementById("dayCards");
+  container.innerHTML = "";
+  const days = SESSIONS.filter(d => d.week === openWeek);
+
+  days.forEach(dayData => {
+    const total = dayData.sessions.length;
+    const done = dayData.sessions.filter((_,i) => state[key(dayData.date,i)]).length;
+    const today = isToday(dayData.date);
+    const isOpen = openDays[dayData.date] !== false && (today || openDays[dayData.date] === true || days.length <= 2);
+
+    const card = document.createElement("div");
+    card.className = "day-card" + (today ? " today-card" : "");
+
+    const header = document.createElement("div");
+    header.className = "day-header";
+    header.innerHTML = `
+      <div class="day-left">
+        <div class="day-number">${dayData.num}</div>
+        <div class="day-info">
+          <div class="day-name">${dayData.date}${today ? '<span class="today-badge">Today</span>' : ''}</div>
+          <div class="day-weekday">${dayData.day}</div>
+        </div>
+      </div>
+      <div class="day-right">
+        <span class="day-prog-text">${done}/${total}</span>
+        <div class="day-mini-track"><div class="day-mini-fill" style="width:${total ? Math.round(done/total*100) : 0}%"></div></div>
+        <span class="chevron ${isOpen ? 'open' : ''}">▾</span>
+      </div>`;
+    header.onclick = () => { openDays[dayData.date] = !isOpen; renderAll(); };
+    card.appendChild(header);
+
+    if (isOpen) {
+      const sessDiv = document.createElement("div");
+      sessDiv.className = "sessions";
+      dayData.sessions.forEach((s, i) => {
+        const done = !!state[key(dayData.date, i)];
+        const el = document.createElement("div");
+        el.className = "session" + (done ? " done" : "");
+        el.innerHTML = `
+          <div class="checkbox">
+            <svg class="check-svg" width="12" height="10" viewBox="0 0 12 10" fill="none">
+              <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="sess-body">
+            <div class="sess-time">${s.time}</div>
+            <div class="sess-topic">${s.topic}</div>
+            <div class="sess-note">${s.note}</div>
+          </div>
+          <span class="cat-pill cat-${s.cat}">${s.label}</span>`;
+        el.onclick = () => toggleSession(dayData.date, i);
+        sessDiv.appendChild(el);
+      });
+      card.appendChild(sessDiv);
+    }
+    container.appendChild(card);
+  });
+}
+
+function renderNotes() {
+  const list = document.getElementById("notesList");
+  if (!notes.length) {
+    list.innerHTML = '<div class="empty-notes">No entries yet — log your first mistake below.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  notes.slice().reverse().forEach((n, ri) => {
+    const idx = notes.length - 1 - ri;
+    const el = document.createElement("div");
+    el.className = "note-item";
+    el.innerHTML = `<span class="note-date">${n.date}</span><span class="note-text">${n.text}</span><button class="note-delete" onclick="deleteNote(${idx})" title="Delete">×</button>`;
+    list.appendChild(el);
+  });
+}
+
+function addNote() {
+  const input = document.getElementById("noteInput");
+  const val = input.value.trim();
+  if (!val) return;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const d = new Date();
+  const dateStr = months[d.getMonth()] + " " + d.getDate();
+  notes.push({date: dateStr, text: val});
+  save();
+  input.value = "";
+  renderNotes();
+  updateStats();
+}
+
+function deleteNote(idx) {
+  notes.splice(idx, 1);
+  save();
+  renderNotes();
+  updateStats();
+}
+
+document.getElementById("noteInput").addEventListener("keydown", e => { if(e.key === "Enter") addNote(); });
+
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("overlay");
+  sb.classList.toggle("open");
+  ov.classList.toggle("open");
+}
+
+function renderAll() {
+  renderWeekNav();
+  renderDays();
+  renderNotes();
+  updateStats();
+}
+
+// Auto-select week based on today's date
+function autoWeek() {
+  const d = new Date();
+  if (d.getMonth() !== 6) return; // only July
+  const day = d.getDate();
+  if (day >= 1 && day <= 5) openWeek = 0;
+  else if (day >= 6 && day <= 12) openWeek = 1;
+  else if (day >= 13 && day <= 17) openWeek = 2;
+  else if (day >= 19 && day <= 23) openWeek = 3;
+  else if (day >= 24 && day <= 27) openWeek = 4;
+}
+
+// Auto-open today's day
+function autoOpenToday() {
+  SESSIONS.forEach(d => {
+    if (isToday(d.date)) openDays[d.date] = true;
+  });
+}
+
+load();
+autoWeek();
+autoOpenToday();
+renderAll();
+</script>
+</body>
+</html>
